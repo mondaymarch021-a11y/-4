@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ผู้ช่วยติดตามสุขภาพด้วย AI | AI Health Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg-app: #f4f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef2f6;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0d9488;
+      --primary-soft: #ccfbf1;
+      --accent: #f97316;
+      --accent-soft: #ffedd5;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --success: #16a34a;
+      --warn: #d97706;
+      --border: #e2e8f0;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    code, pre, .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Layout Shell */
+    .app-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-input {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .pill-input input {
+      width: 64px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      text-align: right;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #0f766e;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-accent:hover {
+      background: #ea580c;
+    }
+
+    .main-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .kpi-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-main);
+      background: var(--bg-surface);
+    }
+
+    .form-control:focus {
+      outline: 2px solid rgba(13, 148, 136, 0.25);
+      border-color: var(--primary);
+    }
+
+    .form-actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* AI Evaluation Box */
+    .eval-box {
+      margin-top: 18px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .eval-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eval-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+    }
+
+    .status-good { color: var(--success); font-weight: 600; }
+    .status-warn { color: var(--warn); font-weight: 600; }
+
+    /* Trend Chart */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .chart-stage {
+      height: 220px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+      padding: 12px 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .bars-wrap {
+      width: 100%;
+      height: 165px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .bar {
+      width: 14px;
+      border-radius: 6px 6px 0 0;
+      min-height: 4px;
+      transition: height 0.25s ease;
+    }
+
+    .bar-sleep { background: var(--blue); }
+    .bar-water { background: var(--primary); }
+
+    .day-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .day-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.25;
+      padding-bottom: 8px;
+    }
+
+    /* Logs Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      background: #f8fafc;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .icon-btn:hover {
+      color: #dc2626;
+      background: #fef2f2;
+    }
+
+    /* Bottom Drawer / Prompt & JSON Memory */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      max-height: 240px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace-grid, .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div>
+          <div class="brand-title">ผู้ช่วยติดตามสุขภาพด้วย AI</div>
+          <div class="brand-sub">RCTF Prompt · Skill <span class="mono">health-tracker</span> · JSON Memory</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="pill-input">
+          <span>น้ำหนัก (กก.)</span>
+          <input type="number" id="weightInput" min="20" max="250" step="0.5" value="85" />
+        </div>
+        <div class="pill-input">
+          <span>เป้าออกกำลังกาย/สัปดาห์</span>
+          <input type="number" id="goalDaysInput" min="1" max="7" step="1" value="5" />
+        </div>
+        <button class="btn" id="exportJsonBtn" title="ดาวน์โหลดข้อมูล JSON">
+          <i class="fa-solid fa-file-export"></i> Export JSON
+        </button>
+        <button class="btn" id="importJsonBtn" title="นำเข้าข้อมูล JSON">
+          <i class="fa-solid fa-file-import"></i> Import JSON
+        </button>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
+        <button class="btn" id="resetDemoBtn" title="รีเซ็ตข้อมูลตัวอย่าง 7 วัน">
+          <i class="fa-solid fa-rotate-left"></i> รีเซ็ต
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- 4 KPI Cards -->
+    <section class="kpi-grid" aria-label="สรุปตัวชี้วัดสุขภาพ">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span>จำนวนวันออกกำลังกาย</span>
+          <div class="kpi-badge" style="background: var(--primary-soft); color: var(--primary);">
+            <i class="fa-solid fa-person-running"></i>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpiExerciseDays">0 / 5 วัน</div>
+        <div class="kpi-note" id="kpiExerciseGoalNote">อ้างอิงข้อมูลที่บันทึกไว้</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span>เวลารวมออกกำลังกาย</span>
+          <div class="kpi-badge" style="background: var(--accent-soft); color: var(--accent);">
+            <i class="fa-solid fa-stopwatch"></i>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpiTotalMinutes">0 นาที</div>
+        <div class="kpi-note">รวมกิจกรรมทั้งหมดในระบบ</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span>ชั่วโมงนอนเฉลี่ย</span>
+          <div class="kpi-badge" style="background: var(--blue-soft); color: var(--blue);">
+            <i class="fa-solid fa-bed"></i>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpiAvgSleep">0.0 ชม.</div>
+        <div class="kpi-note">เกณฑ์แนะนำ 7–9 ชม./คืน</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span>ปริมาณน้ำดื่มเฉลี่ย</span>
+          <div class="kpi-badge" style="background: #dcfce7; color: var(--success);">
+            <i class="fa-solid fa-glass-water"></i>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpiAvgWater">0.0 ลิตร</div>
+        <div class="kpi-note" id="kpiWaterTargetNote">เป้าหมายตามน้ำหนัก: ~2.6–3.0 ลิตร</div>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Daily Entry + AI Evaluation & Trend -->
+    <section class="workspace-grid">
+      <!-- Left: Daily Log + AI Assessment -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-pen-to-square" style="color: var(--primary);"></i> บันทึกข้อมูลสุขภาพรายวัน</div>
+        </div>
+
+        <form id="healthForm" class="form-grid">
+          <div class="form-group">
+            <label for="dateInput">วันที่ / วันในสัปดาห์</label>
+            <input type="text" id="dateInput" class="form-control" placeholder="เช่น 14 ก.ย. (จันทร์)" required />
+          </div>
+
+          <div class="form-group">
+            <label for="activityInput">กิจกรรมออกกำลังกาย</label>
+            <input type="text" id="activityInput" class="form-control" placeholder="เช่น วิ่ง, ปั่นจักรยาน, พักผ่อน" required />
+          </div>
+
+          <div class="form-group">
+            <label for="minutesInput">ระยะเวลาออกกำลังกาย (นาที)</label>
+            <input type="number" id="minutesInput" class="form-control" min="0" max="600" value="30" required />
+          </div>
+
+          <div class="form-group">
+            <label for="sleepInput">ชั่วโมงนอน (ชม.)</label>
+            <input type="number" id="sleepInput" class="form-control" min="0" max="24" step="0.1" value="8.0" required />
+          </div>
+
+          <div class="form-group full">
+            <label for="waterInput">ปริมาณน้ำดื่มวันนี้ (ลิตร)</label>
+            <input type="number" id="waterInput" class="form-control" min="0" max="15" step="0.1" value="2.5" required />
+          </div>
+
+          <div class="form-group full">
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-plus"></i> บันทึกรายการ
+              </button>
+              <button type="button" class="btn btn-accent" id="evaluateBtn">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> ประเมินสุขภาพวันนี้
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="eval-box" id="evalBox">
+          <div class="eval-title">
+            <span><i class="fa-solid fa-stethoscope"></i> ผลการประเมินตามเกณฑ์ (Skill: health-tracker)</span>
+            <span id="evalWaterBenchmark" style="font-size:12px; color: var(--text-muted);"></span>
+          </div>
+          <ul class="eval-list" id="evalList"></ul>
+        </div>
+      </div>
+
+      <!-- Right: 7-Day Trend Chart + Activity Table -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-chart-column" style="color: var(--blue);"></i> แนวโน้มชั่วโมงนอนและปริมาณน้ำดื่ม (7 รายการล่าสุด)</div>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="dot" style="background: var(--blue);"></span> ชั่วโมงนอน (ชม.)</span>
+            <span class="legend-item"><span class="dot" style="background: var(--primary);"></span> ปริมาณน้ำ (ลิตร)</span>
+          </div>
+          <div class="chart-stage" id="trendChart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-list-check" style="color: var(--accent);"></i> รายการกิจกรรมแต่ละวัน</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>วันที่</th>
+                  <th>กิจกรรม</th>
+                  <th>เวลา</th>
+                  <th>นอน</th>
+                  <th>น้ำ</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom: RCTF Prompt Generator + Live JSON Memory -->
+    <section class="bottom-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-terminal" style="color: var(--primary);"></i> Prompt มาตรฐาน (RCTF) สำหรับนำไปใช้ต่อ</div>
+          <button class="btn" id="copyPromptBtn"><i class="fa-regular fa-copy"></i> คัดลอก Prompt</button>
+        </div>
+        <pre class="code-box" id="rctfPromptBox"></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-database" style="color: var(--blue);"></i> Memory ประวัติสุขภาพ (JSON)</div>
+          <button class="btn" id="copyJsonBtn"><i class="fa-regular fa-copy"></i> คัดลอก JSON</button>
+        </div>
+        <pre class="code-box" id="jsonMemoryBox"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "ai_health_tracker_memory_v1";
+
+    const DEFAULT_STATE = {
+      profile: {
+        weightKg: 85,
+        goalExerciseDaysPerWeek: 5
+      },
+      logs: [
+        { id: "d1", date: "7 ก.ย. (จันทร์)", activity: "วิ่ง", minutes: 30, sleepHours: 7.2, waterLiters: 1.8 },
+        { id: "d2", date: "8 ก.ย. (อังคาร)", activity: "ปั่นจักรยาน", minutes: 45, sleepHours: 6.5, waterLiters: 1.5 },
+        { id: "d3", date: "9 ก.ย. (พุธ)", activity: "เดินเร็ว", minutes: 35, sleepHours: 7.5, waterLiters: 2.2 },
+        { id: "d4", date: "10 ก.ย. (พฤหัส)", activity: "พักผ่อน", minutes: 0, sleepHours: 7.0, waterLiters: 2.0 },
+        { id: "d5", date: "11 ก.ย. (ศุกร์)", activity: "วิ่ง", minutes: 40, sleepHours: 7.8, waterLiters: 2.5 },
+        { id: "d6", date: "12 ก.ย. (เสาร์)", activity: "ว่ายน้ำ", minutes: 50, sleepHours: 8.2, waterLiters: 2.7 },
+        { id: "d7", date: "13 ก.ย. (อาทิตย์)", activity: "โยคะ", minutes: 25, sleepHours: 7.6, waterLiters: 2.4 }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        if (!parsed.profile || !Array.isArray(parsed.logs)) {
+          return structuredClone(DEFAULT_STATE);
+        }
+        return parsed;
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function getWaterTargetRange(weightKg) {
+      const w = Number(weightKg) || 65;
+      const minL = ((w * 30) / 1000).toFixed(2);
+      const maxL = ((w * 35) / 1000).toFixed(2);
+      return { minL: Number(minL), maxL: Number(maxL), text: `${minL}–${maxL} ลิตร/วัน` };
+    }
+
+    function renderAll() {
+      document.getElementById("weightInput").value = state.profile.weightKg;
+      document.getElementById("goalDaysInput").value = state.profile.goalExerciseDaysPerWeek;
+
+      renderKPIs();
+      renderChart();
+      renderTable();
+      renderEvaluation();
+      renderPromptAndJson();
+    }
+
+    function renderKPIs() {
+      const logs = state.logs;
+      const exerciseDays = logs.filter(item => Number(item.minutes) > 0).length;
+      const totalMinutes = logs.reduce((acc, item) => acc + (Number(item.minutes) || 0), 0);
+      const avgSleep = logs.length
+        ? (logs.reduce((acc, item) => acc + (Number(item.sleepHours) || 0), 0) / logs.length).toFixed(1)
+        : "0.0";
+      const avgWater = logs.length
+        ? (logs.reduce((acc, item) => acc + (Number(item.waterLiters) || 0), 0) / logs.length).toFixed(1)
+        : "0.0";
+
+      const waterRange = getWaterTargetRange(state.profile.weightKg);
+
+      document.getElementById("kpiExerciseDays").textContent = `${exerciseDays} / ${state.profile.goalExerciseDaysPerWeek} วัน`;
+      document.getElementById("kpiExerciseGoalNote").textContent = `จากทั้งหมด ${logs.length} รายการที่บันทึก`;
+      document.getElementById("kpiTotalMinutes").textContent = `${totalMinutes} นาที`;
+      document.getElementById("kpiAvgSleep").textContent = `${avgSleep} ชม.`;
+      document.getElementById("kpiAvgWater").textContent = `${avgWater} ลิตร`;
+      document.getElementById("kpiWaterTargetNote").textContent = `เกณฑ์น้ำหนัก ${state.profile.weightKg} กก.: ${waterRange.text}`;
+    }
+
+    function renderChart() {
+      const chart = document.getElementById("trendChart");
+      const recent7 = state.logs.slice(-7);
+
+      if (!recent7.length) {
+        chart.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:40px 0;">ยังไม่มีข้อมูลสำหรับแสดงกราฟ</div>`;
+        return;
+      }
+
+      const maxSleep = Math.max(10, ...recent7.map(d => Number(d.sleepHours) || 0));
+      const maxWater = Math.max(3.5, ...recent7.map(d => Number(d.waterLiters) || 0));
+
+      chart.innerHTML = recent7.map(item => {
+        const sleepH = Math.round(((Number(item.sleepHours) || 0) / maxSleep) * 155);
+        const waterH = Math.round(((Number(item.waterLiters) || 0) / maxWater) * 155);
+        const shortDate = item.date.split(" ")[0] || item.date;
+
+        return `
+          <div class="day-col">
+            <div class="bars-wrap">
+              <div class="bar bar-sleep" style="height:${sleepH}px" title="นอน ${item.sleepHours} ชม."></div>
+              <div class="bar bar-water" style="height:${waterH}px" title="น้ำ ${item.waterLiters} ลิตร"></div>
+            </div>
+            <div class="day-label">${shortDate}</div>
+            <div class="day-sub">${item.sleepHours}ชม.<br/>${item.waterLiters}L</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("logsTableBody");
+      if (!state.logs.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">ยังไม่มีรายการบันทึก</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = [...state.logs].reverse().map(item => `
+        <tr>
+          <td><strong>${escapeHtml(item.date)}</strong></td>
+          <td>${escapeHtml(item.activity)}</td>
+          <td>${Number(item.minutes)} นาที</td>
+          <td>${Number(item.sleepHours)} ชม.</td>
+          <td>${Number(item.waterLiters)} ลิตร</td>
+          <td>
+            <button class="icon-btn" onclick="deleteLog('${item.id}')" title="ลบรายการ">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderEvaluation() {
+      const latest = state.logs[state.logs.length - 1] || {
+        date: "วันนี้",
+        activity: "วิ่ง",
+        minutes: 30,
+        sleepHours: 8,
+        waterLiters: 2.5
+      };
+
+      const weight = Number(state.profile.weightKg) || 85;
+      const target = getWaterTargetRange(weight);
+      const list = document.getElementById("evalList");
+
+      document.getElementById("evalWaterBenchmark").textContent = `เกณฑ์น้ำ (${weight} กก.): ${target.text}`;
+
+      const exOk = Number(latest.minutes) >= 30;
+      const sleepOk = Number(latest.sleepHours) >= 7 && Number(latest.sleepHours) <= 9;
+      const waterOk = Number(latest.waterLiters) >= target.minL;
+
+      const bullets = [
+        `<strong>การออกกำลังกาย (${latest.activity} ${latest.minutes} นาที):</strong> <span class="${exOk ? "status-good" : "status-warn"}">${exOk ? "ทำได้ดีตามเกณฑ์ ≥ 30 นาที/วัน" : "ควรเพิ่มเวลาให้ถึงอย่างน้อย 30 นาที"}</span> · เป้าหมาย ${state.profile.goalExerciseDaysPerWeek} วัน/สัปดาห์`,
+        `<strong>การนอน (${latest.sleepHours} ชม.):</strong> <span class="${sleepOk ? "status-good" : "status-warn"}">${sleepOk ? "อยู่ในเกณฑ์เหมาะสม (7–9 ชม.)" : Number(latest.sleepHours) < 7 ? "นอนน้อยกว่าเกณฑ์ ควรพักผ่อนเพิ่ม" : "นอนนานกว่าช่วงมาตรฐาน"}</span>`,
+        `<strong>การดื่มน้ำ (${latest.waterLiters} ลิตร):</strong> <span class="${waterOk ? "status-good" : "status-warn"}">${waterOk ? "เพียงพอตามเกณฑ์น้ำหนักตัว" : `ยังน้อยกว่าเกณฑ์ขั้นต่ำ (${target.minL} ลิตร) ควรจิบน้ำเพิ่มระหว่างวัน`}</span>`,
+        `<strong>จุดที่ควรปรับปรุง:</strong> ${!waterOk ? "ตั้งแจ้งเตือนดื่มน้ำช่วงบ่ายและเย็น" : !sleepOk ? "จัดเวลานอนให้สม่ำเสมอขึ้น" : "รักษาวินัยต่อเนื่องและบันทึกข้อมูลทุกวัน"}`
+      ];
+
+      list.innerHTML = bullets.map(b => `<li>${b}</li>`).join("");
+    }
+
+    function renderPromptAndJson() {
+      const latest = state.logs[state.logs.length - 1] || {
+        activity: "วิ่ง",
+        minutes: 30,
+        sleepHours: 8,
+        waterLiters: 2.5
+      };
+
+      const promptText = [
+        "คุณคือผู้ช่วยด้านสุขภาพที่เข้าใจหลักการพื้นฐานของการออกกำลังกาย การนอน และการดื่มน้ำ (Role)",
+        `ข้อมูลของฉันวันนี้: ออกกำลังกาย ${latest.minutes} นาที (${latest.activity}), นอน ${latest.sleepHours} ชั่วโมง, ดื่มน้ำ ${latest.waterLiters} ลิตร, น้ำหนักตัว ${state.profile.weightKg} กก., เป้าหมาย ${state.profile.goalExerciseDaysPerWeek} วัน/สัปดาห์ (Context)`,
+        "ประเมินว่าวันนี้ทำได้ดีแค่ไหนในแต่ละด้าน และมีอะไรที่ควรปรับปรุง เทียบกับเกณฑ์มาตรฐาน (Task)",
+        "ตอบเป็น bullet point ไม่เกิน 5 ข้อ ภาษาไทย (Format)"
+      ].join("\n");
+
+      document.getElementById("rctfPromptBox").textContent = promptText;
+      document.getElementById("jsonMemoryBox").textContent = JSON.stringify(state, null, 2);
+    }
+
+    function deleteLog(id) {
+      state.logs = state.logs.filter(item => item.id !== id);
+      saveState();
+      renderAll();
+      showToast("ลบรายการเรียบร้อยแล้ว");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Event Listeners
+    document.getElementById("healthForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const date = document.getElementById("dateInput").value.trim();
+      const activity = document.getElementById("activityInput").value.trim();
+      const minutes = Number(document.getElementById("minutesInput").value);
+      const sleepHours = Number(document.getElementById("sleepInput").value);
+      const waterLiters = Number(document.getElementById("waterInput").value);
+
+      if (!date || !activity) return;
+
+      state.logs.push({
+        id: "log_" + Date.now(),
+        date,
+        activity,
+        minutes,
+        sleepHours,
+        waterLiters
+      });
+
+      saveState();
+      renderAll();
+      document.getElementById("dateInput").value = "";
+      showToast("บันทึกข้อมูลสุขภาพแล้ว");
+    });
+
+    document.getElementById("evaluateBtn").addEventListener("click", () => {
+      renderEvaluation();
+      document.getElementById("evalBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast("ประเมินสุขภาพวันนี้เรียบร้อยแล้ว");
+    });
+
+    document.getElementById("weightInput").addEventListener("change", (e) => {
+      const val = Number(e.target.value);
+      if (val > 0) {
+        state.profile.weightKg = val;
+        saveState();
+        renderAll();
+        showToast("อัปเดตน้ำหนักตัวใน Memory แล้ว");
+      }
+    });
+
+    document.getElementById("goalDaysInput").addEventListener("change", (e) => {
+      const val = Math.min(7, Math.max(1, Number(e.target.value) || 5));
+      state.profile.goalExerciseDaysPerWeek = val;
+      saveState();
+      renderAll();
+      showToast("อัปเดตเป้าหมายออกกำลังกายแล้ว");
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      renderAll();
+      showToast("รีเซ็ตข้อมูลตัวอย่าง 7 วันแล้ว");
+    });
+
+    document.getElementById("copyPromptBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(document.getElementById("rctfPromptBox").textContent);
+      showToast("คัดลอก Prompt RCTF แล้ว");
+    });
+
+    document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(document.getElementById("jsonMemoryBox").textContent);
+      showToast("คัดลอก JSON Memory แล้ว");
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "health-tracker-memory.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("ดาวน์โหลดไฟล์ JSON สำเร็จ");
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      document.getElementById("jsonFileInput").click();
+    });
+
+    document.getElementById("jsonFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (imported && imported.profile && Array.isArray(imported.logs)) {
+            state = imported;
+            saveState();
+            renderAll();
+            showToast("นำเข้าข้อมูล JSON สำเร็จ");
+          } else {
+            showToast("รูปแบบไฟล์ JSON ไม่ถูกต้อง");
+          }
+        } catch {
+          showToast("ไม่สามารถอ่านไฟล์ JSON ได้");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
+```
+
+### วิธีอัปโหลดขึ้น GitHub แล้ว Deploy บน Vercel
+1. ตั้งชื่อไฟล์นี้ว่า `index.html` แล้วนำขึ้น repository บน **GitHub** (จะวางไว้ที่ root ของ repo เลยก็ได้ ไม่ต้องลงทะเบียนแพ็กเกจเพิ่ม)
+2. เข้าไปที่ **Vercel** → กด **Add New... → Project** → เลือก repository จาก GitHub แล้วกด **Deploy** ได้ทันทีครับ
